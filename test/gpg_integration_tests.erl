@@ -1035,7 +1035,7 @@ collect(Port, Acc) ->
             maybe_debug_gpg_failure(Status, Acc),
             {error, {gpg_failed, Status, Acc}}
     after 120000 ->
-        catch port_close(Port),
+        try port_close(Port) catch error:badarg -> ok end,
         {error, timeout}
     end.
 
@@ -1092,12 +1092,12 @@ rm_rf(Path) ->
                     P = filename:join(Path, E),
                     case filelib:is_dir(P) of
                         true -> rm_rf(P);
-                        false -> catch file:delete(P), ok
+                        false -> _ = file:delete(P), ok
                     end
                 end,
                 Entries
             ),
-            catch file:del_dir(Path),
+            _ = file:del_dir(Path),
             ok;
         {error, _} ->
             ok
